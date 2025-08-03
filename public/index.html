@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mailbox API UI</title>
+</head>
+<body>
+  <h2>Register</h2>
+  <input id="regEmail" placeholder="Email">
+  <input id="regPass" placeholder="Password" type="password">
+  <button onclick="register()">Register</button>
+
+  <h2>Login</h2>
+  <input id="loginEmail" placeholder="Email">
+  <input id="loginPass" placeholder="Password" type="password">
+  <button onclick="login()">Login</button>
+
+  <h2>Create Mailbox</h2>
+  <input id="mailboxName" placeholder="Mailbox name">
+  <button onclick="createMailbox()">Create Mailbox</button>
+
+  <h2>My Mailboxes</h2>
+  <button onclick="getMailboxes()">Load Mailboxes</button>
+  <ul id="mailboxList"></ul>
+
+  <script>
+    let token = '';
+
+    async function register() {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPass').value
+        })
+      });
+      const data = await res.json();
+      alert(JSON.stringify(data));
+    }
+
+    async function login() {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPass').value
+        })
+      });
+      const data = await res.json();
+      token = data.token;
+      alert('Logged in! Token saved.');
+    }
+
+    async function createMailbox() {
+      const res = await fetch('/api/mailbox', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          mailbox_name: document.getElementById('mailboxName').value
+        })
+      });
+      const data = await res.json();
+      alert(JSON.stringify(data));
+    }
+
+    async function getMailboxes() {
+      const res = await fetch('/api/mailbox', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      const list = document.getElementById('mailboxList');
+      list.innerHTML = '';
+      data.forEach(mb => {
+        const li = document.createElement('li');
+        li.textContent = mb.mailbox_name;
+        list.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
